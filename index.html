@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Quiz interattivo sulla Legge 241/90 per concorsi pubblici">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Legge 241/90">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%23667eea' width='180' height='180'/><text x='50%' y='50%' font-size='80' fill='white' text-anchor='middle' dy='.3em' font-weight='bold'>L</text></svg>">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Legge%20241/90%20Quiz%22,%22short_name%22:%22L241%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%23667eea%22,%22orientation%22:%22portrait-primary%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='50%' font-size='100' fill='white' text-anchor='middle' dy='.3em' font-weight='bold'>L</text></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22},{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23667eea' width='512' height='512'/><text x='50%' y='50%' font-size='280' fill='white' text-anchor='middle' dy='.3em' font-weight='bold'>L</text></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}],%22categories%22:[%22education%22],%22screenshots%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%23667eea' width='540' height='720'/></svg>%22,%22sizes%22:%22540x720%22,%22type%22:%22image/svg+xml%22,%22form_factor%22:%22narrow%22}]}">
+    <title>Legge 241/90 - Quiz Interattivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            padding-top: max(20px, env(safe-area-inset-top));
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .quiz-section {
+            display: none;
+        }
+        
+        .quiz-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .quiz-number {
+            color: #667eea;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-question {
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            display: none;
+        }
+        
+        .option.visible {
+            display: flex;
+        }
+        
+        .option label {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .option input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            accent-color: #667eea;
+        }
+        
+        .option label:active {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .option label.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .option.correct label {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .option.incorrect label {
+            border-color: #c0392b;
+            background: #fadbd8;
+        }
+        
+        .explanation {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .explanation.show {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 500px; }
+        }
+        
+        .explanation-title {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .explanation-text {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .paywall {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe8d6 100%);
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        
+        .paywall.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .paywall h2 {
+            color: #c0392b;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .paywall p {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .cta-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            -webkit-appearance: none;
+        }
+        
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            justify-content: space-between;
+        }
+        
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #2c3e50;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            -webkit-appearance: none;
+        }
+        
+        .btn-secondary:active {
+            background: #d5dbdb;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            -webkit-appearance: none;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            gap: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .welcome-section h2 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+        
+        .welcome-section p {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .email-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .email-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #d5f4e6;
+            color: #27ae60;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .install-prompt {
+            background: #ecf0f1;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #555;
+            text-align: center;
+            display: none;
+        }
+        
+        .install-prompt.show {
+            display: block;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+                max-height: 100vh;
+                padding: 30px 20px;
+            }
+            
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="install-prompt" id="installPrompt">
+            📱 Aggiungi l'app alla home screen per un'esperienza migliore
+        </div>
+        
+        <div class="header">
+            <h1>📚 Legge 241/90</h1>
+            <p>Quiz Interattivo - Concorso Istruttore Amministrativo</p>
+        </div>
+        
+        <!-- Welcome Section -->
+        <div class="quiz-section active" id="welcomeSection">
+            <div class="welcome-section">
+                <h2>Benvenuto!</h2>
+                <p>Testa la tua conoscenza della Legge 241/90 con quiz interattivi. I primi 5 quiz sono gratuiti.</p>
+                <input type="email" class="email-input" id="emailInput" placeholder="La tua email (opzionale)" />
+                <button class="cta-button" onclick="startQuiz()">Inizia Quiz Gratuito</button>
+            </div>
+        </div>
+        
+        <!-- Quiz Content -->
+        <div id="quizContent" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="currentQuiz">1</div>
+                    <div class="stat-label">Domanda</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="correctCount">0</div>
+                    <div class="stat-label">Corrette</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="scorePercent">0%</div>
+                    <div class="stat-label">Score</div>
+                </div>
+            </div>
+            
+            <div id="quizContainer"></div>
+            
+            <!-- Paywall -->
+            <div class="paywall" id="paywall">
+                <h2>🎯 Accesso Illimitato Sbloccato!</h2>
+                <p>Hai completato i 5 quiz gratuiti. Accedi ai 20+ quiz completi con spiegazioni dettagliate e casi pratici.</p>
+                <a href="https://gumroad.com/l/legge241app" class="cta-button">Sblocca Ora - €9,99</a>
+                <p style="margin-top: 15px; font-size: 12px; color: #95a5a6;">Pagamento una tantum, accesso illimitato</p>
+            </div>
+            
+            <div class="button-group" id="buttonGroup" style="display: none;">
+                <button class="btn-secondary" onclick="previousQuiz()" id="prevBtn" style="display: none;">← Precedente</button>
+                <button class="btn-primary" onclick="nextQuiz()" id="nextBtn">Prossima →</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+const CACHE_NAME = 'legge241-v1';
+const urlsToCache = ['/'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => {
+      return cache.addAll(urlsToCache).catch(() => null);
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(cacheNames => {
+      return Promise.all(
+        cacheNames.map(cacheName => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  
+  event.respondWith(
+    caches.match(event.request).then(response => {
+      return response || fetch(event.request).then(response => {
+        if (!response || response.status !== 200) return response;
+        const responseToCache = response.clone();
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(event.request, responseToCache);
+        });
+        return response;
+      }).catch(() => caches.match('/'));
+    })
+  );
+});
+`;
+            
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl).catch(err => {
+                console.log('SW registration failed:', err);
+            });
+        }
+        
+        // Install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('installPrompt').classList.remove('show');
+            }, 5000);
+        });
+        
+        // Database quiz
+        const quizzes = [
+            {
+                question: "Quale articolo della Legge 241/90 sancisce il diritto di accesso ai documenti amministrativi?",
+                options: [
+                    { text: "Articolo 1", correct: true },
+                    { text: "Articolo 5", correct: false },
+                    { text: "Articolo 10", correct: false },
+                    { text: "Articolo 22", correct: false }
+                ],
+                explanation: "L'Articolo 1 della Legge 241/90 'Diritto di Accesso ai Documenti Amministrativi' stabilisce che ogni persona ha il diritto di accedere ai documenti detenuti dalla PA, senza necessità di motivazione esplicita."
+            },
+            {
+                question: "Secondo l'Art. 2, la PA DEVE negare l'accesso per quale motivo?",
+                options: [
+                    { text: "Imbarazzo politico", correct: false },
+                    { text: "Segreto di stato", correct: true },
+                    { text: "Perché il documento è vecchio", correct: false },
+                    { text: "Mancanza di personale", correct: false }
+                ],
+                explanation: "L'Articolo 2 stabilisce esclusioni OBBLIGATORIE: segreto di stato, segreto d'ufficio, privacy di terzi, interessi economici della PA. L'imbarazzo o la convenienza politica NON sono motivi legittimi."
+            },
+            {
+                question: "Qual è il termine entro cui la PA deve rispondere a una richiesta di accesso?",
+                options: [
+                    { text: "10 giorni", correct: false },
+                    { text: "30 giorni", correct: true },
+                    { text: "60 giorni", correct: false },
+                    { text: "90 giorni", correct: false }
+                ],
+                explanation: "L'Art. 3 stabilisce che la PA ha 30 giorni per rispondere alla richiesta. Se non risponde, scatta il silenzio-assenso (accesso automaticamente concesso)."
+            },
+            {
+                question: "Se la PA non risponde entro 30 giorni a una richiesta di accesso, cosa accade?",
+                options: [
+                    { text: "Richiesta rifiutata automaticamente", correct: false },
+                    { text: "Silenzio-assenso (accesso concesso)", correct: true },
+                    { text: "Termine si prolunga di 30 giorni", correct: false },
+                    { text: "Richiedente deve ripresentare richiesta", correct: false }
+                ],
+                explanation: "L'Art. 22 prevede il 'silenzio-assenso': se PA non risponde entro 30 giorni, il silenzio vale come ASSENSO (accesso sì, automatico). Richiedente può andare in PA e ritirare il documento stesso."
+            },
+            {
+                question: "La PA deve motivare il rifiuto di accesso?",
+                options: [
+                    { text: "No, può rifiutare senza spiegare", correct: false },
+                    { text: "Sì, DEVE motivare specificatamente", correct: true },
+                    { text: "Solo se richiesto dal cittadino", correct: false },
+                    { text: "Solo in caso di ricorso", correct: false }
+                ],
+                explanation: "L'Art. 5 OBBLIGA la PA a motivare il rifiuto: deve indicare quale esclusione (Art. 2) applica e perché. Motivazione generica ('interesse PA') è illegittima."
+            },
+            {
+                question: "Che cosa si intende per 'accesso in consultazione'?",
+                options: [
+                    { text: "Diritto di leggere il documento in PA", correct: true },
+                    { text: "Ricevere il documento per email", correct: false },
+                    { text: "Ottenere una copia legale", correct: false },
+                    { text: "Discussione con dirigente PA", correct: false }
+                ],
+                explanation: "L'accesso in consultazione permette di leggere il documento nei locali PA e prendere appunti, ma non fotografare o fotocopiare. È la forma meno invasiva di accesso."
+            },
+            {
+                question: "Se un cittadino ricorre contro un rifiuto di accesso, per quale motivo il TAR annulla il provvedimento?",
+                options: [
+                    { text: "Perché il TAR decide è più importante", correct: false },
+                    { text: "Perché PA non ha applicato correttamente Art. 2", correct: true },
+                    { text: "Perché il TAR decide il merito", correct: false },
+                    { text: "Perché il documento è importante", correct: false }
+                ],
+                explanation: "Il TAR (Tribunale Amministrativo Regionale) verifica solo se PA ha applicato LEGALMENTE le esclusioni dell'Art. 2. Non valuta il merito del documento o l'importanza del contenuto."
+            },
+            {
+                question: "Secondo l'Art. 27-28, se una PA avvia un procedimento che ti riguarda, cosa DEVE fare?",
+                options: [
+                    { text: "Comunicartelo e darti diritto di partecipare", correct: true },
+                    { text: "Decidere in segreto per efficienza", correct: false },
+                    { text: "Informarti solo se il risultato è negativo", correct: false },
+                    { text: "Non è obbligato a dire niente", correct: false }
+                ],
+                explanation: "Gli Artt. 27-28 garantiscono il 'diritto di partecipazione': PA DEVE comunicare procedimento a interessati, che possono presentare memorie. PA DEVE considerare contributi ricevuti."
+            },
+            {
+                question: "Quale termine ha il richiedente per ricorrere contro un rifiuto di accesso?",
+                options: [
+                    { text: "15 giorni", correct: false },
+                    { text: "30 giorni (reclamo interno)", correct: true },
+                    { text: "60 giorni", correct: false },
+                    { text: "Non c'è termine", correct: false }
+                ],
+                explanation: "Art. 25: termine per reclamo interno alla PA è 30 giorni da rifiuto. Se PA risponde ancora no, ricorso TAR entro 60 giorni dalla risposta negativa."
+            },
+            {
+                question: "Se PA nega accesso per 'segreto commerciale', ma il documento non contiene davvero segreti, cosa succede?",
+                options: [
+                    { text: "Accesso comunque negato", correct: false },
+                    { text: "TAR annulla: motivazione illegittima", correct: true },
+                    { text: "Cittadino accetta perché PA ha potere discrezionale", correct: false },
+                    { text: "Devo aspettare 1 anno", correct: false }
+                ],
+                explanation: "Se motivazione è fittizia o illegittima, TAR annulla. PA non può nascondere documentazioni dietro esclusioni pretestuose. Motivazione DEVE essere legale e proporzionata."
+            }
+        ];
+        
+        let currentQuizIndex = 0;
+        let correctAnswers = 0;
+        let userAnswers = [];
+        let userEmail = "";
+        const FREE_QUIZ_COUNT = 5;
+        
+        function startQuiz() {
+            userEmail = document.getElementById("emailInput").value;
+            if (userEmail) {
+                localStorage.setItem("userEmail", userEmail);
+            }
+            document.getElementById("welcomeSection").classList.remove("active");
+            document.getElementById("quizContent").style.display = "block";
+            document.getElementById("buttonGroup").style.display = "flex";
+            loadQuiz();
+        }
+        
+        function loadQuiz() {
+            if (currentQuizIndex >= FREE_QUIZ_COUNT && !isPremium()) {
+                showPaywall();
+                return;
+            }
+            
+            if (currentQuizIndex >= quizzes.length) {
+                showResults();
+                return;
+            }
+            
+            const quiz = quizzes[currentQuizIndex];
+            let html = `
+                <div class="quiz-number">DOMANDA ${currentQuizIndex + 1}/${Math.min(FREE_QUIZ_COUNT, quizzes.length)}</div>
+                <div class="quiz-question">${quiz.question}</div>
+                <div class="options">
+            `;
+            
+            quiz.options.forEach((option, idx) => {
+                const answeredCorrectly = userAnswers[currentQuizIndex] !== undefined;
+                const isSelected = userAnswers[currentQuizIndex] === idx;
+                const isCorrect = option.correct;
+                
+                let optionClass = "visible";
+                if (answeredCorrectly) {
+                    if (isCorrect) optionClass += " correct";
+                    if (isSelected && !isCorrect) optionClass += " incorrect";
+                }
+                
+                html += `
+                    <div class="option ${optionClass}">
+                        <label class="${isSelected ? 'selected' : ''}">
+                            <input type="radio" name="answer" value="${idx}" 
+                                   ${isSelected ? 'checked' : ''} 
+                                   ${answeredCorrectly ? 'disabled' : ''}
+                                   onchange="selectAnswer(${idx})">
+                            <span>${option.text}</span>
+                        </label>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            
+            if (userAnswers[currentQuizIndex] !== undefined) {
+                const isCorrect = quiz.options[userAnswers[currentQuizIndex]].correct;
+                if (isCorrect) correctAnswers++;
+                html += `
+                    <div class="explanation show">
+                        <div class="explanation-title">✓ Risposta Corretta!</div>
+                        <div class="explanation-text">${quiz.explanation}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById("quizContainer").innerHTML = html;
+            updateProgress();
+            updateButtons();
+        }
+        
+        function selectAnswer(idx) {
+            if (userAnswers[currentQuizIndex] === undefined) {
+                userAnswers[currentQuizIndex] = idx;
+                loadQuiz();
+            }
+        }
+        
+        function nextQuiz() {
+            if (userAnswers[currentQuizIndex] === undefined) return;
+            currentQuizIndex++;
+            loadQuiz();
+        }
+        
+        function previousQuiz() {
+            if (currentQuizIndex > 0) {
+                currentQuizIndex--;
+                loadQuiz();
+            }
+        }
+        
+        function updateProgress() {
+            const max = Math.min(FREE_QUIZ_COUNT, quizzes.length);
+            const progress = ((currentQuizIndex + 1) / max) * 100;
+            document.getElementById("progressFill").style.width = progress + "%";
+            document.getElementById("currentQuiz").textContent = currentQuizIndex + 1;
+            
+            const correct = userAnswers.slice(0, currentQuizIndex).filter((ans, idx) => 
+                quizzes[idx].options[ans].correct
+            ).length;
+            document.getElementById("correctCount").textContent = correct;
+            document.getElementById("scorePercent").textContent = 
+                Math.round((correct / (currentQuizIndex || 1)) * 100) + "%";
+        }
+        
+        function updateButtons() {
+            document.getElementById("nextBtn").disabled = userAnswers[currentQuizIndex] === undefined;
+            document.getElementById("prevBtn").style.display = currentQuizIndex > 0 ? "block" : "none";
+        }
+        
+        function showPaywall() {
+            document.getElementById("quizContainer").innerHTML = "";
+            document.getElementById("paywall").classList.add("active");
+            document.getElementById("buttonGroup").style.display = "none";
+        }
+        
+        function showResults() {
+            const total = Math.min(FREE_QUIZ_COUNT, quizzes.length);
+            const correct = userAnswers.filter((ans, idx) => 
+                quizzes[idx].options[ans].correct
+            ).length;
+            const percentage = Math.round((correct / total) * 100);
+            
+            let html = `
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-number">${percentage}%</div>
+                        <div class="stat-label">Score Finale</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">${correct}/${total}</div>
+                        <div class="stat-label">Corrette</div>
+                    </div>
+                </div>
+            `;
+            
+            if (percentage >= 80) {
+                html += `<div class="badge">✓ Ottimo risultato!</div>`;
+            } else if (percentage >= 60) {
+                html += `<div class="badge">Buon lavoro!</div>`;
+            } else {
+                html += `<div class="badge">Continua a studiare</div>`;
+            }
+            
+            html += `<div class="paywall active" style="margin-top: 30px;">
+                <h2>🚀 Continua il tuo percorso!</h2>
+                <p>Accedi ai 20+ quiz completi con tutte le spiegazioni e casi pratici sulla Legge 241/90.</p>
+                <a href="https://gumroad.com/l/legge241app" class="cta-button">Sblocca Accesso Illimitato - €9,99</a>
+                <p style="margin-top: 15px; font-size: 12px; color: #95a5a6;">Una tantum, accesso illimitato per sempre</p>
+            </div>`;
+            
+            document.getElementById("quizContainer").innerHTML = html;
+            document.getElementById("buttonGroup").style.display = "none";
+        }
+        
+        function isPremium() {
+            return localStorage.getItem("premiumUser") === "true";
+        }
+    </script>
+</body>
+</html>
